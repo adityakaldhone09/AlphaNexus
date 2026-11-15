@@ -2,6 +2,7 @@ import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AppLayout } from './components/layout/AppLayout';
+import { LandingPage }              from './pages/LandingPage';
 import { OverviewPage }             from './pages/OverviewPage';
 import { DiscoverPage }             from './pages/DiscoverPage';
 import { CompanyResearchPage }      from './pages/CompanyResearchPage';
@@ -11,7 +12,7 @@ import { FinancialAnalyticsPage }   from './pages/FinancialAnalyticsPage';
 import { NewsEventsPage }           from './pages/NewsEventsPage';
 import { ForecastsPage }            from './pages/ForecastsPage';
 
-// Legacy pages preserved until deprecated
+// Secondary & Settings pages
 import { CorporateActionsPage }   from './pages/CorporateActionsPage';
 import { MarketEventsPage }       from './pages/MarketEventsPage';
 import { PeerComparisonPage }     from './pages/PeerComparisonPage';
@@ -35,8 +36,10 @@ export const App: React.FC = () => {
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<AppLayout />}>
-            {/* Primary routes */}
-            <Route index                        element={<OverviewPage />} />
+            {/* Primary routes: High-Impact Landing Page at index */}
+            <Route index                        element={<LandingPage />} />
+            <Route path="landing"               element={<LandingPage />} />
+            <Route path="overview"              element={<OverviewPage />} />
             <Route path="discover"              element={<DiscoverPage />} />
             <Route path="company/:symbol"       element={<CompanyResearchPage />} />
             <Route path="documents"             element={<DocumentIntelligencePage />} />
@@ -45,7 +48,7 @@ export const App: React.FC = () => {
             <Route path="news"                  element={<NewsEventsPage />} />
             <Route path="forecasts"             element={<ForecastsPage />} />
 
-            {/* Legacy routes — mapped to nearest equivalent */}
+            {/* In-App utility & legacy mappings */}
             <Route path="explore"               element={<DiscoverPage />} />
             <Route path="financials"            element={<FinancialAnalyticsPage />} />
             <Route path="corporate-actions"     element={<CorporateActionsPage />} />

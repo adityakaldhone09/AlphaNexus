@@ -3,13 +3,13 @@ import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import {
   ArrowUpRight, TrendingUp, TrendingDown, Bot, Zap,
-  AlertTriangle, Building2, Layers, Compass,
+  AlertTriangle, Building2, Layers, Compass, FileText,
+  Search, ShieldCheck, Activity, BarChart2, Radio,
 } from 'lucide-react';
-import { AnimatedCandlesticks } from '../components/charts/AnimatedCandlesticks';
 import { GlassSurface } from '../components/shared/GlassSurface';
 import { MetricCard } from '../components/shared/MetricCard';
 import { ANButton } from '../components/shared/ANButton';
-import { Logo } from '../components/brand/Logo';
+import { UniversalCompanySelector } from '../components/shared/UniversalCompanySelector';
 import {
   Table,
   TableHeader,
@@ -67,7 +67,7 @@ export const OverviewPage: React.FC = () => {
           api.getMarketEvents(),
         ]);
         setCompanies(comps);
-        setNews(newsData.slice(0, 5));
+        setNews(newsData.slice(0, 6));
         setEvents(eventsData.slice(0, 5));
       } catch (e) {
         console.error('Dashboard load error:', e);
@@ -78,117 +78,60 @@ export const OverviewPage: React.FC = () => {
   }, []);
 
   return (
-    <div className="page-container py-8 space-y-10">
+    <div className="page-container py-6 space-y-8">
 
-      {/* ── HERO (APPLE LIQUID GLASS HERO SURFACE) ───────────── */}
+      {/* ── TOP BRIEFING & QUICK ACTIONS BAR ──────────────── */}
       <GlassSurface
         variant="card"
-        className="relative overflow-hidden rounded-3xl p-6 sm:p-10 md:p-12"
+        className="p-5 sm:p-6 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-4"
       >
-        {/* Brand subtle ambient glows */}
-        <div
-          className="absolute -top-24 -right-24 w-96 h-96 rounded-full pointer-events-none"
-          style={{ background: 'radial-gradient(circle, rgba(21,88,201,0.18) 0%, transparent 70%)' }}
-        />
-        <div
-          className="absolute -bottom-20 left-0 w-72 h-72 rounded-full pointer-events-none"
-          style={{ background: 'radial-gradient(circle, rgba(212,255,36,0.08) 0%, transparent 70%)' }}
-        />
+        <div className="space-y-1">
+          <div className="flex items-center gap-2">
+            <span className="flex items-center gap-1.5 text-xs font-mono font-bold text-emerald-400">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              MARKET SESSION ACTIVE
+            </span>
+            <span className="text-[var(--text-4)]">|</span>
+            <span className="text-xs text-[var(--text-3)] font-mono">NSE &amp; BSE CONTINUOUS TRADING</span>
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-black text-[var(--text-1)] tracking-tight">
+            Institutional Research Desk
+          </h1>
+        </div>
 
-        <div className="relative grid md:grid-cols-2 gap-8 items-center">
-          <div className="space-y-6">
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-            >
-              <div
-                className="inline-flex items-center gap-2 mb-4 px-3 py-1 rounded-full text-xs font-semibold backdrop-blur-md"
-                style={{
-                  background: 'var(--brand-muted)',
-                  color: 'var(--brand)',
-                  border: '1px solid var(--border)',
-                }}
-              >
-                <Logo variant="icon" height={16} />
-                <span className="font-semibold tracking-wide">AI Financial Intelligence Platform</span>
-              </div>
-              <h1
-                className="text-4xl md:text-5xl font-black tracking-tight leading-none"
-                style={{ color: 'var(--text-1)', letterSpacing: '-0.03em' }}
-              >
-                See Beyond the<br />
-                <span style={{ color: 'var(--brand)' }}>Stock Price.</span>
-              </h1>
-              <p className="mt-4 text-base leading-relaxed max-w-xl" style={{ color: 'var(--text-2)' }}>
-                Evidence-backed equity research powered by AI, pgvector RAG, and
-                verified corporate filings from NSE / BSE listed companies.
-              </p>
-            </motion.div>
-
-            <motion.div
-              className="flex flex-wrap gap-3"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2, duration: 0.4 }}
-            >
-              <Link to="/research">
-                <ANButton variant="brand" size="md" icon={<Bot className="w-4 h-4" />}>
-                  Start AI Research
-                </ANButton>
-              </Link>
-              <Link to="/discover">
-                <ANButton variant="glass" size="md" icon={<Building2 className="w-4 h-4" />}>
-                  Explore Companies
-                </ANButton>
-              </Link>
-            </motion.div>
-
-            <motion.div
-              className="flex gap-8 pt-2"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.4, duration: 0.5 }}
-            >
-              {[
-                { label: 'Active Universe', value: companies.length || '5+' },
-                { label: 'Vector Store', value: 'pgvector' },
-                { label: 'AI Reasoning', value: 'Dual-LLM' },
-              ].map((s) => (
-                <div key={s.label}>
-                  <div className="text-xl font-black font-tabular" style={{ color: 'var(--lime)' }}>
-                    {s.value}
-                  </div>
-                  <div className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--text-4)' }}>
-                    {s.label}
-                  </div>
-                </div>
-              ))}
-            </motion.div>
+        {/* Global Company Selector & Quick Action Buttons */}
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="w-full sm:w-72">
+            <UniversalCompanySelector
+              placeholder="Search Indian Equities..."
+              onSelect={(c) => {
+                window.location.href = `/company/${c.symbol}`;
+              }}
+            />
           </div>
 
-          {/* Animated Candlesticks Hero Chart */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.1, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-            className="hidden md:flex justify-center items-center"
-          >
-            <AnimatedCandlesticks />
-          </motion.div>
+          <Link to="/research">
+            <ANButton variant="brand" size="sm" icon={<Bot className="w-3.5 h-3.5" />}>
+              AI Dossier
+            </ANButton>
+          </Link>
+
+          <Link to="/documents">
+            <ANButton variant="glass" size="sm" icon={<FileText className="w-3.5 h-3.5" />}>
+              Ingest Filing
+            </ANButton>
+          </Link>
         </div>
       </GlassSurface>
 
-      {/* ── MARKET INDICES ─────────────────────────────────── */}
+      {/* ── MARKET INDICES TICKER CARDS ───────────────────── */}
       <section>
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-2">
-            <Compass className="w-4 h-4" style={{ color: 'var(--brand)' }} />
-            <h2 className="text-sm font-bold uppercase tracking-widest" style={{ color: 'var(--text-3)' }}>
-              Market Overview
-            </h2>
+        <div className="flex items-center justify-between mb-3 text-xs">
+          <div className="flex items-center gap-2 font-bold uppercase tracking-wider text-[var(--text-3)]">
+            <Compass className="w-4 h-4 text-blue-400" />
+            <span>Benchmark Indices</span>
           </div>
-          <span className="badge badge-muted">Live Indian Indices</span>
+          <span className="badge badge-muted text-[10px]">Continuous Equities Feed</span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -200,24 +143,28 @@ export const OverviewPage: React.FC = () => {
               change={idx.change}
               changeType={idx.up ? 'positive' : 'negative'}
               icon={<Spark up={idx.up} />}
-              delay={i * 0.06}
+              delay={i * 0.05}
             />
           ))}
         </div>
       </section>
 
-      {/* ── COMPANIES TABLE + INTELLIGENCE FEED ─────────────── */}
-      <div className="grid lg:grid-cols-3 gap-6">
-        {/* Companies (Using shadcn Table primitives) */}
-        <div className="lg:col-span-2 card overflow-hidden flex flex-col">
-          <div className="flex items-center justify-between p-5" style={{ borderBottom: '1px solid var(--border)' }}>
+      {/* ── CORE DESK: SECURITIES TABLE + LIVE INTELLIGENCE ── */}
+      <div className="grid lg:grid-cols-12 gap-6 items-start">
+        {/* Securities Table (8 cols) */}
+        <div className="lg:col-span-8 card overflow-hidden flex flex-col rounded-2xl">
+          <div className="flex items-center justify-between p-5 border-b border-[var(--border)]">
             <div>
-              <h3 className="font-bold text-base" style={{ color: 'var(--text-1)' }}>NSE / BSE Market Leaders</h3>
-              <p className="text-xs mt-0.5" style={{ color: 'var(--text-4)' }}>Universal listed equities universe</p>
+              <h3 className="font-bold text-base text-[var(--text-1)]">
+                NSE &amp; BSE Market Leaders
+              </h3>
+              <p className="text-xs text-[var(--text-4)] mt-0.5">
+                Real-time valuation multiples, prices, and fundamentals
+              </p>
             </div>
             <Link to="/discover">
               <ANButton variant="ghost" size="xs" icon={<ArrowUpRight className="w-3.5 h-3.5" />} iconRight>
-                All Companies
+                Full Universe
               </ANButton>
             </Link>
           </div>
@@ -226,10 +173,10 @@ export const OverviewPage: React.FC = () => {
             <Table>
               <TableHeader style={{ background: 'var(--surface-2)' }}>
                 <TableRow>
-                  <TableHead className="w-[110px] font-bold text-[11px] uppercase tracking-wider">Symbol</TableHead>
+                  <TableHead className="font-bold text-[11px] uppercase tracking-wider">Symbol</TableHead>
                   <TableHead className="font-bold text-[11px] uppercase tracking-wider">Company</TableHead>
                   <TableHead className="text-right font-bold text-[11px] uppercase tracking-wider">LTP ₹</TableHead>
-                  <TableHead className="text-right font-bold text-[11px] uppercase tracking-wider">Change</TableHead>
+                  <TableHead className="text-right font-bold text-[11px] uppercase tracking-wider">Day Chg</TableHead>
                   <TableHead className="text-right font-bold text-[11px] uppercase tracking-wider">P/E</TableHead>
                   <TableHead className="text-right font-bold text-[11px] uppercase tracking-wider">ROE</TableHead>
                   <TableHead className="text-right font-bold text-[11px] uppercase tracking-wider">Action</TableHead>
@@ -237,7 +184,7 @@ export const OverviewPage: React.FC = () => {
               </TableHeader>
               <TableBody>
                 {loading
-                  ? Array.from({ length: 4 }).map((_, i) => (
+                  ? Array.from({ length: 5 }).map((_, i) => (
                       <TableRow key={i}>
                         <TableCell><div className="skeleton h-3 w-16 rounded" /></TableCell>
                         <TableCell><div className="skeleton h-3 w-32 rounded" /></TableCell>
@@ -258,16 +205,15 @@ export const OverviewPage: React.FC = () => {
                           <TableCell className="font-black font-mono text-xs">
                             <Link
                               to={`/company/${c.symbol}`}
-                              className="hover:underline flex items-center gap-1"
-                              style={{ color: 'var(--brand)' }}
+                              className="hover:underline flex items-center gap-1 text-[var(--brand)]"
                             >
                               {c.symbol}
                             </Link>
                           </TableCell>
-                          <TableCell className="font-medium text-xs max-w-[180px] truncate" style={{ color: 'var(--text-2)' }}>
+                          <TableCell className="font-medium text-xs max-w-[180px] truncate text-[var(--text-2)]">
                             {c.name}
                           </TableCell>
-                          <TableCell className="text-right font-black font-tabular text-xs" style={{ color: 'var(--text-1)' }}>
+                          <TableCell className="text-right font-black font-tabular text-xs text-[var(--text-1)]">
                             {c.current_price ? `₹${c.current_price.toLocaleString('en-IN')}` : '—'}
                           </TableCell>
                           <TableCell className="text-right font-semibold font-tabular text-xs">
@@ -282,10 +228,10 @@ export const OverviewPage: React.FC = () => {
                                 : '—'}
                             </span>
                           </TableCell>
-                          <TableCell className="text-right text-xs font-tabular" style={{ color: 'var(--text-3)' }}>
-                            {c.pe_ratio ?? '—'}
+                          <TableCell className="text-right text-xs font-tabular text-[var(--text-3)]">
+                            {c.pe_ratio != null ? `${c.pe_ratio}x` : '—'}
                           </TableCell>
-                          <TableCell className="text-right text-xs font-tabular" style={{ color: 'var(--text-3)' }}>
+                          <TableCell className="text-right text-xs font-tabular text-[var(--text-3)]">
                             {c.roe != null ? `${c.roe}%` : '—'}
                           </TableCell>
                           <TableCell className="text-right">
@@ -303,39 +249,37 @@ export const OverviewPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Intelligence Feed */}
-        <div className="card flex flex-col overflow-hidden">
-          <div className="flex items-center justify-between p-5" style={{ borderBottom: '1px solid var(--border)' }}>
-            <h3 className="font-bold flex items-center gap-2" style={{ color: 'var(--text-1)' }}>
-              <Zap className="w-4 h-4" style={{ color: 'var(--lime)' }} />
-              Intelligence Feed
+        {/* Live Disclosures & Intelligence Feed (4 cols) */}
+        <div className="lg:col-span-4 card flex flex-col overflow-hidden rounded-2xl">
+          <div className="flex items-center justify-between p-5 border-b border-[var(--border)]">
+            <h3 className="font-bold flex items-center gap-2 text-[var(--text-1)] text-sm">
+              <Zap className="w-4 h-4 text-emerald-400" />
+              Live Disclosure Feed
             </h3>
             <Link to="/news">
-              <ANButton variant="ghost" size="xs">View All</ANButton>
+              <ANButton variant="ghost" size="xs">All News</ANButton>
             </Link>
           </div>
-          <div className="flex-1 overflow-y-auto p-4 space-y-2.5">
+          <div className="p-4 space-y-3">
             {loading
               ? Array.from({ length: 4 }).map((_, i) => (
-                  <div key={i} className="rounded-xl p-3" style={{ background: 'var(--surface-2)' }}>
-                    <div className="skeleton h-2.5 w-20 rounded mb-2" />
-                    <div className="skeleton h-3 w-full rounded mb-1" />
-                    <div className="skeleton h-3 w-3/4 rounded" />
+                  <div key={i} className="p-3 rounded-xl bg-[var(--surface-2)] space-y-2">
+                    <div className="skeleton h-3 w-20 rounded" />
+                    <div className="skeleton h-3.5 w-full rounded" />
                   </div>
                 ))
               : news.map((item) => (
                   <div
                     key={item.id}
-                    className="rounded-xl p-3.5 transition-all hover:border-[var(--brand)] cursor-pointer group"
-                    style={{ background: 'var(--surface-2)', border: '1px solid var(--border)' }}
+                    className="p-3.5 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] hover:border-[var(--brand)] transition-all cursor-pointer group"
                   >
-                    <div className="flex items-center justify-between mb-1.5">
-                      <span className="badge badge-brand text-[10px]">{item.category || 'Market'}</span>
-                      <span className="text-[10px] font-mono" style={{ color: 'var(--text-4)' }}>
+                    <div className="flex items-center justify-between mb-1.5 text-[10px] font-mono">
+                      <span className="badge badge-brand text-[9px]">{item.category || 'Regulatory'}</span>
+                      <span className="text-[var(--text-4)]">
                         {new Date(item.published_at).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' })}
                       </span>
                     </div>
-                    <p className="text-xs font-semibold leading-snug line-clamp-2 group-hover:text-[var(--brand)] transition-colors" style={{ color: 'var(--text-1)' }}>
+                    <p className="text-xs font-semibold leading-snug line-clamp-2 text-[var(--text-1)] group-hover:text-[var(--brand)] transition-colors">
                       {item.title}
                     </p>
                   </div>
@@ -344,19 +288,19 @@ export const OverviewPage: React.FC = () => {
         </div>
       </div>
 
-      {/* ── AI INSIGHTS ───────────────────────────────────── */}
-      <section>
-        <div className="flex items-center justify-between mb-4">
+      {/* ── AI EQUITY INSIGHTS (FACT-GROUNDED SYNTHESIS) ── */}
+      <section className="space-y-4">
+        <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Bot className="w-4 h-4" style={{ color: 'var(--brand)' }} />
-            <h2 className="font-bold text-sm uppercase tracking-wider" style={{ color: 'var(--text-1)' }}>
-              AI Equity Insights
+            <Bot className="w-4 h-4 text-blue-400" />
+            <h2 className="font-bold text-sm uppercase tracking-wider text-[var(--text-1)]">
+              AI Grounded Equity Syntheses
             </h2>
-            <span className="badge badge-brand">Dual-LLM Synthesis · Fact-Grounded</span>
+            <span className="badge badge-brand text-[10px]">Zero Hallucination</span>
           </div>
           <Link to="/research">
             <ANButton variant="ghost" size="xs" icon={<ArrowUpRight className="w-3.5 h-3.5" />} iconRight>
-              Deep Analysis
+              Deep Inquiries
             </ANButton>
           </Link>
         </div>
@@ -366,39 +310,39 @@ export const OverviewPage: React.FC = () => {
             {
               icon: <TrendingUp className="w-4 h-4 text-emerald-400" />,
               company: 'RELIANCE',
-              label: 'Capex Acceleration',
-              text: 'SECI 10 GWh battery storage win initiates commercial scaling for Jamnagar new energy giga-factories.',
+              label: 'Jamnagar New Energy Rollout',
+              text: 'SECI 10 GWh battery energy storage contract win marks commercial transition for Jamnagar giga-factories with capex scaling.',
             },
             {
-              icon: <Zap className="w-4 h-4 text-cyan-400" />,
+              icon: <Activity className="w-4 h-4 text-blue-400" />,
               company: 'TCS',
-              label: 'Margin Resilience',
-              text: 'Operating margin holds at 24.6% (+50 bps) driven by subcontractor rationalization and $42.7B TCV order book.',
+              label: 'Margin Expansion Discipline',
+              text: 'Operating margin resilient at 24.6% (+50 bps) driven by subcontractor rationalization and record $42.7B order book.',
             },
             {
-              icon: <AlertTriangle className="w-4 h-4 text-amber-400" />,
+              icon: <ShieldCheck className="w-4 h-4 text-amber-400" />,
               company: 'HDFCBANK',
-              label: 'LDR Normalization',
-              text: 'Deposit growth outpaced loan growth by 300 bps in Q3; active trajectory toward 85% post-merger LDR ratio.',
+              label: 'LDR Normalization Path',
+              text: 'Deposit growth outpacing gross loan growth by 300 bps; active path toward sub-85% post-merger LDR ratio target.',
             },
           ].map((ins, i) => (
             <motion.div
               key={ins.company}
-              className="glass-card p-5 space-y-3 relative overflow-hidden group hover:border-[var(--brand)] transition-all"
+              className="glass-card p-5 space-y-3 rounded-2xl group hover:border-[var(--brand)] transition-all"
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 * i }}
+              transition={{ delay: 0.08 * i }}
             >
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 text-xs font-bold" style={{ color: 'var(--brand)' }}>
+                <div className="flex items-center gap-2 text-xs font-bold text-blue-400">
                   {ins.icon}
                   <span>{ins.label}</span>
                 </div>
-                <span className="font-black font-mono text-xs px-2 py-0.5 rounded" style={{ background: 'var(--surface-2)', color: 'var(--text-2)' }}>
+                <span className="font-black font-mono text-xs px-2 py-0.5 rounded bg-[var(--surface-2)] text-[var(--text-2)]">
                   {ins.company}
                 </span>
               </div>
-              <p className="text-xs leading-relaxed" style={{ color: 'var(--text-2)' }}>
+              <p className="text-xs leading-relaxed text-[var(--text-2)]">
                 {ins.text}
               </p>
             </motion.div>

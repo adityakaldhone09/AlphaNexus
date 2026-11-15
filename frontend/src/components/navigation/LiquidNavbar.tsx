@@ -21,6 +21,8 @@ import {
   CheckCircle2,
   Sliders,
   ChevronDown,
+  ArrowRight,
+  Terminal,
 } from 'lucide-react';
 import { useThemeStore } from '../../stores/themeStore';
 import { NavigationIndicator } from './NavigationIndicator';
@@ -36,7 +38,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 
 export const NAV_ITEMS: MobileNavItem[] = [
-  { path: '/',          label: 'Overview',      icon: LayoutDashboard },
+  { path: '/overview',  label: 'Overview',      icon: LayoutDashboard },
   { path: '/discover',  label: 'Discover',      icon: Compass },
   { path: '/research',  label: 'Research',      icon: Bot },
   { path: '/documents', label: 'Documents',     icon: FileText },
@@ -50,7 +52,8 @@ export const NAV_ITEMS: MobileNavItem[] = [
  * and nested routes, guaranteeing that exactly one navigation item is active.
  */
 export const getActiveNavPath = (pathname: string): string => {
-  if (pathname === '/') return '/';
+  if (pathname === '/overview') return '/overview';
+  if (pathname === '/' || pathname === '/landing') return '/';
   if (pathname.startsWith('/discover') || pathname.startsWith('/explore') || pathname.startsWith('/company')) {
     return '/discover';
   }
@@ -82,6 +85,7 @@ export const LiquidNavbar: React.FC<LiquidNavbarProps> = ({ onSearchOpen }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [unreadNotifications, setUnreadNotifications] = useState(2);
 
+  const isLandingPage = location.pathname === '/' || location.pathname === '/landing';
   const activePath = getActiveNavPath(location.pathname);
 
   return (
@@ -115,11 +119,11 @@ export const LiquidNavbar: React.FC<LiquidNavbarProps> = ({ onSearchOpen }) => {
                 asLink
                 to="/"
                 showDescriptor
-                descriptorText="Financial AI"
+                descriptorText="Financial Intelligence"
               />
             </div>
 
-            {/* ── CENTER: Primary Navigation Links ── */}
+            {/* ── CENTER: Navigation Links ── */}
             <nav
               className="flex items-center justify-center gap-0.5 xl:gap-1.5 shrink-0"
               aria-label="Main Navigation"
@@ -163,12 +167,25 @@ export const LiquidNavbar: React.FC<LiquidNavbarProps> = ({ onSearchOpen }) => {
               })}
             </nav>
 
-            {/* ── RIGHT: Search, Theme Toggle, Notifications & Profile ── */}
-            <div className="flex items-center gap-1 xl:gap-2 shrink-0 ml-1 xl:ml-2">
+            {/* ── RIGHT: Launch Terminal CTA, Search, Theme Toggle, Profile ── */}
+            <div className="flex items-center gap-1.5 xl:gap-2.5 shrink-0 ml-1 xl:ml-2">
+              {/* If on Landing Page, show Launch Terminal CTA */}
+              {isLandingPage ? (
+                <Link to="/overview">
+                  <button
+                    type="button"
+                    className="btn-brand px-3.5 py-1.5 text-xs flex items-center gap-1.5 shadow-md font-bold cursor-pointer"
+                  >
+                    <Terminal className="w-3.5 h-3.5" />
+                    <span>Launch Terminal</span>
+                  </button>
+                </Link>
+              ) : null}
+
               {/* Search Trigger */}
               <button
                 onClick={onSearchOpen}
-                className="flex items-center gap-2 px-2.5 xl:px-3 py-1.5 rounded-xl text-xs transition-all duration-150 group hover:border-[var(--border-brand)] focus-visible:ring-2 focus-visible:ring-[var(--brand)] focus-visible:outline-none"
+                className="flex items-center gap-2 px-2.5 xl:px-3 py-1.5 rounded-xl text-xs transition-all duration-150 group hover:border-[var(--border-brand)] focus-visible:ring-2 focus-visible:ring-[var(--brand)] focus-visible:outline-none cursor-pointer"
                 style={{
                   background: 'var(--surface-2)',
                   color: 'var(--text-3)',
@@ -238,149 +255,84 @@ export const LiquidNavbar: React.FC<LiquidNavbarProps> = ({ onSearchOpen }) => {
                     {unreadNotifications > 0 && (
                       <span
                         className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full pointer-events-none"
-                        style={{
-                          background: 'var(--lime)',
-                          boxShadow: '0 0 8px var(--lime)',
-                        }}
+                        style={{ background: 'var(--lime)', boxShadow: '0 0 6px var(--lime)' }}
                         aria-hidden="true"
                       />
                     )}
                   </button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent
-                  align="end"
-                  className="w-80 glass-popover p-0 rounded-xl overflow-hidden border border-[var(--border)] shadow-2xl text-xs z-50"
-                  style={{ background: 'var(--surface-1)' }}
-                >
-                  <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-[var(--border)] bg-[var(--surface-2)]/40">
-                    <span className="font-bold text-[var(--text-1)]">Financial Intelligence Alerts</span>
-                    {unreadNotifications > 0 && (
-                      <button
-                        onClick={() => setUnreadNotifications(0)}
-                        className="text-[10px] text-[var(--brand)] hover:underline font-semibold"
-                      >
-                        Mark all read
-                      </button>
-                    )}
+                <DropdownMenuContent align="end" className="w-80 p-2">
+                  <div className="flex items-center justify-between px-2 py-1.5 mb-1">
+                    <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-4)]">Market Alerts</span>
+                    <span className="badge badge-brand text-[10px]">Live RAG</span>
                   </div>
-                  <div className="divide-y divide-[var(--border)] max-h-72 overflow-y-auto">
-                    <div className="p-3 hover:bg-[var(--surface-2)]/50 transition-colors cursor-pointer">
-                      <div className="flex items-start gap-2">
-                        <span className="w-2 h-2 rounded-full bg-[var(--lime)] mt-1 shrink-0" />
-                        <div>
-                          <div className="font-semibold text-[var(--text-1)]">TCS Q3 Results Ingested</div>
-                          <div className="text-[11px] text-[var(--text-3)] mt-0.5">
-                            2 vector chunks stored in pgvector 0.8.2. Hybrid RRF retrieval ready.
-                          </div>
-                          <span className="text-[10px] text-[var(--text-4)] mt-1 block">15m ago</span>
-                        </div>
-                      </div>
+                  <DropdownMenuItem className="cursor-pointer flex flex-col items-start gap-1 p-2 rounded-lg">
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--text-1)]">
+                      <span className="w-2 h-2 rounded-full bg-emerald-400" />
+                      <span>Reliance Q3 Results Filed</span>
                     </div>
-
-                    <div className="p-3 hover:bg-[var(--surface-2)]/50 transition-colors cursor-pointer">
-                      <div className="flex items-start gap-2">
-                        <span className="w-2 h-2 rounded-full bg-[var(--brand)] mt-1 shrink-0" />
-                        <div>
-                          <div className="font-semibold text-[var(--text-1)]">NIFTY 50 Intraday Movement</div>
-                          <div className="text-[11px] text-[var(--text-3)] mt-0.5">
-                            Index rallied +0.65% to test resistance. Banking sector led gains.
-                          </div>
-                          <span className="text-[10px] text-[var(--text-4)] mt-1 block">1h ago</span>
-                        </div>
-                      </div>
+                    <p className="text-[11px] text-[var(--text-3)] line-clamp-1">
+                      Jamnagar capex deployment report indexed in pgvector.
+                    </p>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem className="cursor-pointer flex flex-col items-start gap-1 p-2 rounded-lg">
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--text-1)]">
+                      <span className="w-2 h-2 rounded-full bg-blue-400" />
+                      <span>TCS Dividend Ex-Date Approaching</span>
                     </div>
-                  </div>
-                  <div className="p-2 border-t border-[var(--border)] bg-[var(--surface-2)]/20 text-center">
-                    <Link
-                      to="/news"
-                      className="text-[11px] text-[var(--brand)] font-semibold hover:underline block"
-                    >
-                      View All Market News &amp; Events &rarr;
-                    </Link>
-                  </div>
+                    <p className="text-[11px] text-[var(--text-3)] line-clamp-1">
+                      Interim dividend ₹28.00 per share announced.
+                    </p>
+                  </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
 
-              {/* Profile Dropdown Menu */}
+              {/* Profile Avatar Dropdown */}
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <button
-                    className="flex items-center gap-1.5 pl-1.5 xl:pl-2 ml-0.5 xl:ml-1 focus-visible:ring-2 focus-visible:ring-[var(--brand)] focus-visible:outline-none rounded-full cursor-pointer group"
-                    style={{ borderLeft: '1px solid var(--border)' }}
-                    aria-label="User profile and settings"
-                    title="Profile & Settings"
+                    className="flex items-center gap-1.5 pl-1 pr-1.5 py-1 rounded-xl hover:bg-[var(--surface-2)] transition-colors focus-visible:ring-2 focus-visible:ring-[var(--brand)] focus-visible:outline-none cursor-pointer"
+                    aria-label="User Profile Menu"
                   >
                     <div
-                      className="w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-bold transition-transform group-hover:scale-105"
+                      className="w-7 h-7 rounded-lg flex items-center justify-center font-mono font-black text-xs"
                       style={{
-                        background: 'var(--brand-muted)',
-                        color: 'var(--brand)',
-                        border: '1px solid var(--border-brand)',
-                        boxShadow: '0 0 10px rgba(21, 88, 201, 0.2)',
+                        background: 'linear-gradient(135deg, var(--brand) 0%, var(--indigo) 100%)',
+                        color: '#FFFFFF',
+                        boxShadow: '0 2px 8px rgba(37, 99, 235, 0.4)',
                       }}
                     >
                       AN
                     </div>
-                    <ChevronDown className="w-3 h-3 text-[var(--text-4)] group-hover:text-[var(--text-2)] transition-colors" />
+                    <ChevronDown className="w-3 h-3 text-[var(--text-4)]" />
                   </button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent
-                  align="end"
-                  className="w-56 glass-popover p-1.5 rounded-xl border border-[var(--border)] shadow-2xl text-xs z-50"
-                  style={{ background: 'var(--surface-1)' }}
-                >
-                  <DropdownMenuLabel className="px-2.5 py-2 font-normal">
-                    <div className="font-bold text-[var(--text-1)] text-xs">Institutional Trader</div>
-                    <div className="text-[10px] text-[var(--text-3)] truncate">trader@alphanexus.ai</div>
-                    <div className="flex items-center gap-1 mt-1.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[var(--positive)] inline-block" />
-                      <span className="text-[10px] font-medium text-[var(--positive-text)]">PRO Tier &bull; Live</span>
+                <DropdownMenuContent align="end" className="w-56 p-1.5">
+                  <DropdownMenuLabel className="font-normal p-2">
+                    <div className="flex flex-col space-y-1">
+                      <p className="text-xs font-bold text-[var(--text-1)] leading-none">Institutional Trader</p>
+                      <p className="text-[10px] text-[var(--text-4)] leading-none font-mono">tier: PRO_DESK</p>
                     </div>
                   </DropdownMenuLabel>
-                  <DropdownMenuSeparator className="bg-[var(--border)] my-1" />
+                  <DropdownMenuSeparator />
                   <DropdownMenuItem asChild>
-                    <Link
-                      to="/settings"
-                      className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[var(--text-2)] hover:text-[var(--text-1)] hover:bg-[var(--surface-2)] cursor-pointer"
-                    >
-                      <Settings className="w-3.5 h-3.5 text-[var(--brand)]" />
-                      <span>Settings &amp; Engines</span>
+                    <Link to="/overview" className="cursor-pointer flex items-center gap-2 text-xs">
+                      <LayoutDashboard className="w-3.5 h-3.5 text-blue-400" />
+                      <span>Trading Dashboard</span>
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
-                    <Link
-                      to="/documents"
-                      className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[var(--text-2)] hover:text-[var(--text-1)] hover:bg-[var(--surface-2)] cursor-pointer"
-                    >
-                      <FileText className="w-3.5 h-3.5 text-[var(--brand)]" />
-                      <span>Document Intelligence</span>
+                    <Link to="/documents" className="cursor-pointer flex items-center gap-2 text-xs">
+                      <FileText className="w-3.5 h-3.5 text-emerald-400" />
+                      <span>Document Ingestion</span>
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
-                    <Link
-                      to="/discover"
-                      className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[var(--text-2)] hover:text-[var(--text-1)] hover:bg-[var(--surface-2)] cursor-pointer"
-                    >
-                      <Bookmark className="w-3.5 h-3.5 text-[var(--brand)]" />
-                      <span>Equities Universe</span>
+                    <Link to="/settings" className="cursor-pointer flex items-center gap-2 text-xs">
+                      <Settings className="w-3.5 h-3.5 text-[var(--text-3)]" />
+                      <span>Preferences &amp; Keys</span>
                     </Link>
                   </DropdownMenuItem>
-                  <DropdownMenuSeparator className="bg-[var(--border)] my-1" />
-                  <DropdownMenuItem
-                    onClick={toggleTheme}
-                    className="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-[var(--text-2)] hover:text-[var(--text-1)] hover:bg-[var(--surface-2)] cursor-pointer"
-                  >
-                    <span className="flex items-center gap-2">
-                      {theme === 'dark' ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5 text-[var(--brand)]" />}
-                      <span>Theme Mode</span>
-                    </span>
-                    <span className="text-[10px] uppercase font-mono text-[var(--text-4)]">{theme}</span>
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator className="bg-[var(--border)] my-1" />
-                  <div className="px-2.5 py-1.5 text-[10px] text-[var(--text-4)] flex items-center justify-between">
-                    <span>API: Connected</span>
-                    <span className="text-[var(--positive-text)] font-semibold">100% OK</span>
-                  </div>
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
@@ -389,54 +341,51 @@ export const LiquidNavbar: React.FC<LiquidNavbarProps> = ({ onSearchOpen }) => {
       </header>
 
       {/* ─────────────────────────────────────────────────────────────
-          2. MOBILE & TABLET COMPACT NAVBAR (< 1024px)
+          2. MOBILE TOP BAR (< 1024px)
           ───────────────────────────────────────────────────────────── */}
-      <header className="sticky top-0 z-40 w-full max-w-[100vw] lg:hidden px-3 pt-2 pb-1">
-        <div className="glass-navbar rounded-xl mx-auto w-full px-3 h-14 flex items-center justify-between relative overflow-hidden">
-          {/* Specular highlight */}
-          <div
-            className="absolute inset-x-4 top-0 h-[1px] pointer-events-none"
-            style={{
-              background:
-                'linear-gradient(90deg, transparent 0%, var(--glass-highlight) 30%, var(--glass-highlight) 70%, transparent 100%)',
-            }}
-            aria-hidden="true"
-          />
-
-          {/* Mobile Brand */}
+      <header className="sticky top-0 z-40 w-full px-3 pt-2 pb-1 lg:hidden">
+        <div className="glass-navbar rounded-xl px-3.5 py-2 flex items-center justify-between">
           <Logo
             variant="horizontal"
             height={24}
             asLink
             to="/"
+            showDescriptor
+            descriptorText="AI"
           />
 
-          {/* Mobile Controls */}
-          <div className="flex items-center gap-1 shrink-0">
+          <div className="flex items-center gap-2">
+            {isLandingPage ? (
+              <Link to="/overview">
+                <button
+                  type="button"
+                  className="btn-brand px-2.5 py-1 text-[11px] font-bold"
+                >
+                  Terminal
+                </button>
+              </Link>
+            ) : null}
+
             <button
               onClick={onSearchOpen}
-              className="p-2 rounded-lg text-[var(--text-2)] hover:text-[var(--text-1)] hover:bg-[var(--surface-2)] transition-colors"
-              aria-label="Search Indian Equities"
+              className="p-1.5 rounded-lg text-[var(--text-3)] hover:text-[var(--text-1)]"
+              aria-label="Search"
             >
               <Search className="w-4 h-4" />
             </button>
 
             <button
               onClick={toggleTheme}
-              className="p-2 rounded-lg text-[var(--text-2)] hover:text-[var(--text-1)] hover:bg-[var(--surface-2)] transition-colors"
+              className="p-1.5 rounded-lg text-[var(--text-3)] hover:text-[var(--text-1)]"
               aria-label="Toggle theme"
             >
-              {theme === 'dark' ? (
-                <Sun className="w-4 h-4 text-amber-400" />
-              ) : (
-                <Moon className="w-4 h-4 text-[var(--brand)]" />
-              )}
+              {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-blue-400" />}
             </button>
 
             <button
               onClick={() => setMobileOpen(true)}
-              className="p-2 rounded-lg text-[var(--text-1)] hover:bg-[var(--surface-2)] transition-colors"
-              aria-label="Open navigation menu"
+              className="p-1.5 rounded-lg text-[var(--text-3)] hover:text-[var(--text-1)]"
+              aria-label="Open menu"
             >
               <Menu className="w-5 h-5" />
             </button>
@@ -444,9 +393,7 @@ export const LiquidNavbar: React.FC<LiquidNavbarProps> = ({ onSearchOpen }) => {
         </div>
       </header>
 
-      {/* ─────────────────────────────────────────────────────────────
-          3. MOBILE NAVIGATION DRAWER
-          ───────────────────────────────────────────────────────────── */}
+      {/* Mobile Drawer */}
       <MobileNavigation
         isOpen={mobileOpen}
         onClose={() => setMobileOpen(false)}

@@ -9,29 +9,42 @@ interface ThemeState {
 }
 
 function applyTheme(theme: Theme) {
-  document.documentElement.setAttribute('data-theme', theme);
-  // Keep the .dark class for Tailwind dark: utilities
-  if (theme === 'dark') {
-    document.documentElement.classList.add('dark');
-  } else {
-    document.documentElement.classList.remove('dark');
+  if (typeof document !== 'undefined') {
+    document.documentElement.setAttribute('data-theme', theme);
+    if (theme === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
   }
 }
 
-const stored = (localStorage.getItem('alphanexus-theme') as Theme) || 'dark';
-applyTheme(stored);
+// Support ?theme=light or ?theme=dark in URL query param for instant preview
+const urlParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+const queryTheme = urlParams?.get('theme') as Theme | null;
+
+const initialTheme: Theme =
+  queryTheme === 'light' || queryTheme === 'dark'
+    ? queryTheme
+    : (typeof localStorage !== 'undefined' && (localStorage.getItem('alphanexus-theme') as Theme)) || 'dark';
+
+applyTheme(initialTheme);
 
 export const useThemeStore = create<ThemeState>((set) => ({
-  theme: stored,
+  theme: initialTheme,
   toggleTheme: () =>
     set((state) => {
       const next: Theme = state.theme === 'dark' ? 'light' : 'dark';
-      localStorage.setItem('alphanexus-theme', next);
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem('alphanexus-theme', next);
+      }
       applyTheme(next);
       return { theme: next };
     }),
   setTheme: (theme: Theme) => {
-    localStorage.setItem('alphanexus-theme', theme);
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem('alphanexus-theme', theme);
+    }
     applyTheme(theme);
     set({ theme });
   },
