@@ -14,7 +14,7 @@ interface UniversalCompanySelectorProps {
 export const UniversalCompanySelector: React.FC<UniversalCompanySelectorProps> = ({
   onSelect,
   className = '',
-  placeholder = 'Select Indian Equity (e.g. RELIANCE, TCS, SBIN, ZOMATO)...',
+  placeholder = 'Search Indian Equities (e.g. RELIANCE, TCS, HDFCBANK, INFY)...',
   showDetails = true,
 }) => {
   const { selectedCompany, setSelectedCompany } = useCompanyStore();
@@ -67,7 +67,6 @@ export const UniversalCompanySelector: React.FC<UniversalCompanySelectorProps> =
 
   const handleSelectCompany = async (company: Company) => {
     let resolved = company;
-    // If company not yet fully provisioned, discover on selection
     if (!company.id || company.status === 'Ready to Discover') {
       try {
         setIsLoading(true);
@@ -89,58 +88,80 @@ export const UniversalCompanySelector: React.FC<UniversalCompanySelectorProps> =
 
   return (
     <div className={`relative ${className}`} ref={dropdownRef}>
-      {/* Selector trigger bar */}
+      {/* Selector trigger bar (Liquid Glass Pill) */}
       <button
         type="button"
         onClick={() => {
           setIsOpen(!isOpen);
           setTimeout(() => inputRef.current?.focus(), 50);
         }}
-        className="w-full flex items-center justify-between gap-3 px-3 py-2 bg-slate-50 dark:bg-slate-900/90 hover:bg-slate-100 dark:hover:bg-slate-850 border border-slate-200 dark:border-slate-800 rounded-lg text-left transition-all group"
+        className="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-left transition-all group glass-card hover:border-[var(--brand)] focus:outline-none focus:ring-1 focus:ring-[var(--brand)]"
       >
         <div className="flex items-center gap-2.5 truncate">
-          <div className="w-7 h-7 rounded-md bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20 flex items-center justify-center font-bold text-xs shrink-0">
+          <div
+            className="w-7 h-7 rounded-lg flex items-center justify-center font-bold text-xs shrink-0 font-mono"
+            style={{
+              background: 'var(--brand-muted)',
+              color: 'var(--brand)',
+              border: '1px solid var(--border)',
+            }}
+          >
             {selectedCompany ? selectedCompany.symbol.slice(0, 3) : <Building2 className="w-3.5 h-3.5" />}
           </div>
           <div className="truncate">
             {selectedCompany ? (
               <div className="flex items-center gap-2">
-                <span className="font-semibold text-xs sm:text-sm text-slate-900 dark:text-slate-100 font-mono">
+                <span className="font-bold text-xs sm:text-sm font-mono" style={{ color: 'var(--text-1)' }}>
                   {selectedCompany.symbol}
                 </span>
-                <span className="text-[11px] text-slate-400 truncate hidden sm:inline">
+                <span className="text-[11px] truncate hidden sm:inline" style={{ color: 'var(--text-3)' }}>
                   {selectedCompany.name}
                 </span>
-                <span className="text-[10px] px-1.5 py-0.2 rounded bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-medium">
+                <span className="badge badge-muted text-[10px]">
                   {selectedCompany.exchange || 'NSE'}
                 </span>
               </div>
             ) : (
-              <span className="text-xs text-slate-400 font-normal truncate">
+              <span className="text-xs font-normal truncate" style={{ color: 'var(--text-4)' }}>
                 {placeholder}
               </span>
             )}
           </div>
         </div>
-        <ChevronDown className={`w-4 h-4 text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-200 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+        <ChevronDown
+          className={`w-4 h-4 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+          style={{ color: 'var(--text-4)' }}
+        />
       </button>
 
-      {/* Dropdown panel */}
+      {/* Dropdown panel (Liquid Glass Popover) */}
       {isOpen && (
-        <div className="absolute top-full left-0 right-0 mt-1.5 z-50 bg-white dark:bg-[#0c1222] border border-slate-200 dark:border-slate-800 rounded-xl shadow-2xl overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150">
+        <div
+          className="absolute top-full left-0 right-0 mt-2 z-50 glass-popover rounded-2xl shadow-2xl overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150"
+          style={{ border: '1px solid var(--border)' }}
+        >
           {/* Search Input bar */}
-          <div className="p-2 border-b border-slate-100 dark:border-slate-800/80 flex items-center gap-2">
-            <Search className="w-4 h-4 text-slate-400 shrink-0 ml-1.5" />
+          <div
+            className="p-3 flex items-center gap-2.5"
+            style={{ borderBottom: '1px solid var(--border)', background: 'var(--surface-1)' }}
+          >
+            <Search className="w-4 h-4 shrink-0 ml-1" style={{ color: 'var(--text-4)' }} />
             <input
               ref={inputRef}
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search ticker, name, ISIN, or sector..."
-              className="w-full bg-transparent text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none py-1"
+              className="w-full bg-transparent text-xs sm:text-sm placeholder-[var(--text-4)] focus:outline-none py-1"
+              style={{ color: 'var(--text-1)' }}
             />
             {query && (
-              <button onClick={() => setQuery('')} className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+              <button
+                type="button"
+                onClick={() => setQuery('')}
+                className="p-1 rounded hover:bg-[var(--surface-2)]"
+                style={{ color: 'var(--text-4)' }}
+              >
                 <X className="w-3.5 h-3.5" />
               </button>
             )}
@@ -149,8 +170,8 @@ export const UniversalCompanySelector: React.FC<UniversalCompanySelectorProps> =
           {/* Results List */}
           <div className="max-h-64 overflow-y-auto p-1.5 space-y-1">
             {isLoading ? (
-              <div className="py-6 flex flex-col items-center justify-center gap-2 text-xs text-slate-400">
-                <Loader2 className="w-4 h-4 animate-spin text-cyan-500" />
+              <div className="py-7 flex flex-col items-center justify-center gap-2 text-xs" style={{ color: 'var(--text-4)' }}>
+                <Loader2 className="w-4 h-4 animate-spin" style={{ color: 'var(--brand)' }} />
                 <span>Searching universal equities registry...</span>
               </div>
             ) : results.length > 0 ? (
@@ -161,41 +182,44 @@ export const UniversalCompanySelector: React.FC<UniversalCompanySelectorProps> =
                     key={comp.symbol}
                     type="button"
                     onClick={() => handleSelectCompany(comp)}
-                    className={`w-full flex items-center justify-between p-2 rounded-lg text-left transition-colors ${
-                      isSelected
-                        ? 'bg-cyan-500/10 border border-cyan-500/30 text-cyan-600 dark:text-cyan-400'
-                        : 'hover:bg-slate-100 dark:hover:bg-slate-850/80 text-slate-800 dark:text-slate-200'
-                    }`}
+                    className="w-full flex items-center justify-between p-2.5 rounded-xl text-left transition-colors"
+                    style={{
+                      background: isSelected ? 'var(--brand-muted)' : 'transparent',
+                      border: isSelected ? '1px solid var(--brand)' : '1px solid transparent',
+                    }}
                   >
-                    <div className="flex items-center gap-2.5 truncate">
-                      <div className="w-8 h-8 rounded bg-slate-200/60 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center font-bold text-xs font-mono shrink-0">
+                    <div className="flex items-center gap-3 truncate">
+                      <div
+                        className="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-xs font-mono shrink-0"
+                        style={{ background: 'var(--surface-2)', color: 'var(--brand)' }}
+                      >
                         {comp.symbol.slice(0, 3)}
                       </div>
                       <div className="truncate">
                         <div className="flex items-center gap-2">
-                          <span className="font-semibold text-xs sm:text-sm font-mono text-slate-900 dark:text-slate-100">
+                          <span className="font-bold text-xs sm:text-sm font-mono" style={{ color: 'var(--text-1)' }}>
                             {comp.symbol}
                           </span>
-                          <span className="text-[10px] text-slate-400 uppercase font-medium">
+                          <span className="badge badge-muted text-[10px]">
                             {comp.exchange || 'NSE'}
                           </span>
                           {comp.status === 'Ready to Discover' && (
-                            <span className="text-[9px] px-1 py-0.2 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 font-medium flex items-center gap-0.5">
+                            <span className="badge badge-brand text-[10px] flex items-center gap-0.5">
                               <Sparkles className="w-2.5 h-2.5" /> Auto-Discover
                             </span>
                           )}
                         </div>
-                        <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                        <div className="text-[11px] truncate mt-0.5" style={{ color: 'var(--text-3)' }}>
                           {comp.name} {comp.sector ? `· ${comp.sector}` : ''}
                         </div>
                       </div>
                     </div>
-                    {isSelected && <Check className="w-4 h-4 text-cyan-500 shrink-0 ml-2" />}
+                    {isSelected && <Check className="w-4 h-4 shrink-0 ml-2" style={{ color: 'var(--brand)' }} />}
                   </button>
                 );
               })
             ) : (
-              <div className="py-6 text-center text-xs text-slate-400">
+              <div className="py-7 text-center text-xs px-4" style={{ color: 'var(--text-4)' }}>
                 No matching Indian equities found. Try searching by NSE ticker, BSE code, or ISIN.
               </div>
             )}
@@ -205,4 +229,3 @@ export const UniversalCompanySelector: React.FC<UniversalCompanySelectorProps> =
     </div>
   );
 };
-

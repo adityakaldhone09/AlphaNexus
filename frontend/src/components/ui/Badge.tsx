@@ -1,4 +1,5 @@
 import React from 'react';
+import { cn } from '@/lib/utils';
 
 export interface BadgeProps {
   children: React.ReactNode;
@@ -20,19 +21,18 @@ export const Badge: React.FC<BadgeProps> = ({
   };
 
   const variants = {
-    gain: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20',
-    loss: 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20',
-    neutral: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700',
-    brand: 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20',
-    warning: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20',
-    outline: 'border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400',
-    terminal: 'bg-slate-900 text-cyan-400 font-mono border border-cyan-500/40 text-[11px]',
+    gain: 'badge-pos',
+    loss: 'badge-neg',
+    neutral: 'badge-muted',
+    brand: 'badge-brand',
+    warning: 'bg-amber-500/10 text-amber-500 border border-amber-500/30',
+    outline: 'border border-[var(--border)] text-[var(--text-3)]',
+    terminal: 'badge-lime font-mono text-[11px]',
   };
 
   return (
-    <span className={`inline-flex items-center gap-1 rounded-md transition-colors ${sizes[size]} ${variants[variant]} ${className}`}>
+    <span className={cn('badge inline-flex items-center gap-1 rounded-md transition-colors', sizes[size], variants[variant], className)}>
       {children}
     </span>
   );
 };
-

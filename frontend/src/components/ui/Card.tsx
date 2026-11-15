@@ -1,19 +1,25 @@
 import React from 'react';
+import { cn } from '@/lib/utils';
 
 export const Card: React.FC<{
   children: React.ReactNode;
   className?: string;
   style?: React.CSSProperties;
-}> = ({
-  children,
-  className = '',
-  style,
-}) => {
+}> = ({ children, className = '', style }) => {
   return (
     <div
-      className={`bg-white dark:bg-[#0c1222] border border-slate-200 dark:border-slate-800/80 rounded-lg shadow-sm transition-all duration-150 ${className}`}
+      className={cn('card overflow-hidden relative', className)}
       style={style}
     >
+      {/* Specular line */}
+      <div
+        className="absolute inset-x-0 top-0 h-[1px] pointer-events-none"
+        style={{
+          background:
+            'linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.12) 30%, rgba(255, 255, 255, 0.12) 70%, transparent 100%)',
+        }}
+        aria-hidden="true"
+      />
       {children}
     </div>
   );
@@ -23,33 +29,64 @@ export const CardHeader: React.FC<{ children: React.ReactNode; className?: strin
   children,
   className = '',
 }) => {
-  return <div className={`p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800/60 ${className}`}>{children}</div>;
+  return (
+    <div
+      className={cn('p-4 sm:p-5', className)}
+      style={{ borderBottom: '1px solid var(--border)' }}
+    >
+      {children}
+    </div>
+  );
 };
 
 export const CardTitle: React.FC<{ children: React.ReactNode; className?: string }> = ({
   children,
   className = '',
 }) => {
-  return <h3 className={`text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-100 tracking-tight ${className}`}>{children}</h3>;
+  return (
+    <h3
+      className={cn('text-sm sm:text-base font-bold tracking-tight', className)}
+      style={{ color: 'var(--text-1)' }}
+    >
+      {children}
+    </h3>
+  );
 };
 
 export const CardDescription: React.FC<{ children: React.ReactNode; className?: string }> = ({
   children,
   className = '',
 }) => {
-  return <p className={`text-xs text-slate-500 dark:text-slate-400 mt-0.5 ${className}`}>{children}</p>;
+  return (
+    <p
+      className={cn('text-xs mt-0.5', className)}
+      style={{ color: 'var(--text-3)' }}
+    >
+      {children}
+    </p>
+  );
 };
 
 export const CardContent: React.FC<{ children: React.ReactNode; className?: string }> = ({
   children,
   className = '',
 }) => {
-  return <div className={`p-4 sm:p-5 ${className}`}>{children}</div>;
+  return <div className={cn('p-4 sm:p-5', className)}>{children}</div>;
 };
 
 export const CardFooter: React.FC<{ children: React.ReactNode; className?: string }> = ({
   children,
   className = '',
 }) => {
-  return <div className={`p-3 sm:p-4 bg-slate-50/50 dark:bg-slate-900/30 border-t border-slate-100 dark:border-slate-800/60 rounded-b-lg ${className}`}>{children}</div>;
+  return (
+    <div
+      className={cn('p-3 sm:p-4 rounded-b-lg', className)}
+      style={{
+        background: 'var(--surface-2)',
+        borderTop: '1px solid var(--border)',
+      }}
+    >
+      {children}
+    </div>
+  );
 };

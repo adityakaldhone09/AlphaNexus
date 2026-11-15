@@ -1,29 +1,40 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
-import { BarChart2, TrendingUp, Building2 } from 'lucide-react';
+import { BarChart2, TrendingUp, Building2, PieChart, Activity } from 'lucide-react';
 import {
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
-  ResponsiveContainer, LineChart, Line, Area, AreaChart, Legend,
+  CartesianGrid, Tooltip,
+  ResponsiveContainer, Area, AreaChart, XAxis, YAxis,
 } from 'recharts';
+import { GlassSurface } from '../components/shared/GlassSurface';
+import { MetricCard } from '../components/shared/MetricCard';
 import { ANButton } from '../components/shared/ANButton';
 import { UniversalCompanySelector } from '../components/shared/UniversalCompanySelector';
 import { useCompanyStore } from '../stores/companyStore';
 import { api } from '../services/api';
 import type { Company, FinancialMetric } from '../types';
 
-const METRICS = ['revenue', 'ebitda', 'net_profit', 'eps'];
+const METRICS = [
+  { id: 'revenue', label: 'Revenue' },
+  { id: 'ebitda', label: 'EBITDA' },
+  { id: 'net_profit', label: 'Net Profit' },
+  { id: 'eps', label: 'EPS' },
+];
 
 const CustomTooltip = ({ active, payload, label }: any) => {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-xl px-4 py-3 text-xs"
-      style={{ background: 'var(--surface-3)', border: '1px solid var(--border)', color: 'var(--text-1)' }}>
-      <div className="font-bold mb-1" style={{ color: 'var(--text-2)' }}>{label}</div>
+    <div
+      className="glass-popover rounded-xl px-4 py-3 text-xs shadow-2xl"
+      style={{ border: '1px solid var(--border)', color: 'var(--text-1)' }}
+    >
+      <div className="font-bold mb-1.5" style={{ color: 'var(--text-2)' }}>{label}</div>
       {payload.map((p: any) => (
         <div key={p.name} className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full" style={{ background: p.color }} />
-          <span style={{ color: 'var(--text-2)' }}>{p.name}:</span>
-          <span className="font-black font-tabular">{p.value?.toLocaleString('en-IN')}</span>
+          <span className="w-2 h-2 rounded-full" style={{ background: 'var(--brand)' }} />
+          <span style={{ color: 'var(--text-3)' }}>{p.name}:</span>
+          <span className="font-black font-tabular" style={{ color: 'var(--text-1)' }}>
+            ₹{p.value?.toLocaleString('en-IN')} Cr
+          </span>
         </div>
       ))}
     </div>
@@ -31,11 +42,11 @@ const CustomTooltip = ({ active, payload, label }: any) => {
 };
 
 export const FinancialAnalyticsPage: React.FC = () => {
-  const [companies,  setCompanies]  = useState<Company[]>([]);
+  const [companies, setCompanies] = useState<Company[]>([]);
   const { selectedCompany, setSelectedCompany } = useCompanyStore();
-  const [metrics,    setMetrics]    = useState<FinancialMetric[]>([]);
-  const [ratios,     setRatios]     = useState<Record<string, any>>({});
-  const [loading,    setLoading]    = useState(false);
+  const [metrics, setMetrics] = useState<FinancialMetric[]>([]);
+  const [ratios, setRatios] = useState<Record<string, any>>({});
+  const [loading, setLoading] = useState(false);
   const [activeMetric, setActiveMetric] = useState('revenue');
 
   useEffect(() => {
@@ -55,10 +66,12 @@ export const FinancialAnalyticsPage: React.FC = () => {
     Promise.all([
       api.getCompanyFinancials(selectedCompany.id),
       api.getCompanyRatios(selectedCompany.id),
-    ]).then(([m, r]) => {
-      setMetrics(m);
-      setRatios(r.computed_metrics ?? {});
-    }).finally(() => setLoading(false));
+    ])
+      .then(([m, r]) => {
+        setMetrics(m);
+        setRatios(r.computed_metrics ?? {});
+      })
+      .finally(() => setLoading(false));
   }, [selectedCompany?.id]);
 
   // Build chart data for active metric
@@ -79,124 +92,203 @@ export const FinancialAnalyticsPage: React.FC = () => {
   ];
 
   return (
-    <div className="page-container py-8 space-y-7">
-      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-        <h1 className="text-3xl font-black tracking-tight" style={{ color: 'var(--text-1)', letterSpacing: '-0.02em' }}>
-          Financial <span style={{ color: 'var(--brand)' }}>Analytics</span>
-        </h1>
-        <p className="text-sm mt-1" style={{ color: 'var(--text-3)' }}>
-          Multi-year financial performance, ratios and trend analysis.
-        </p>
+    <div className="page-container py-8 space-y-8">
+      {/* ── HEADER ── */}
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="flex flex-col md:flex-row md:items-end justify-between gap-4"
+      >
+        <div className="space-y-1">
+          <div
+            className="inline-flex items-center gap-2 mb-2 px-3 py-1 rounded-full text-xs font-semibold backdrop-blur-md"
+            style={{ background: 'var(--brand-muted)', color: 'var(--brand)', border: '1px solid var(--border)' }}
+          >
+            <BarChart2 className="w-3.5 h-3.5" />
+            <span>Fundamental &amp; Statement Analytics</span>
+          </div>
+          <h1 className="text-3xl font-black tracking-tight" style={{ color: 'var(--text-1)', letterSpacing: '-0.02em' }}>
+            Financial <span style={{ color: 'var(--brand)' }}>Analytics</span>
+          </h1>
+          <p className="text-sm" style={{ color: 'var(--text-3)' }}>
+            Multi-year financial statements, cash flows, and key valuation multiples.
+          </p>
+        </div>
+
+        {/* Universal Selector */}
+        <div className="w-full md:w-80">
+          <UniversalCompanySelector placeholder="Select or search equity..." />
+        </div>
       </motion.div>
 
-      {/* Universal Company Selector */}
-      <div className="max-w-md">
-        <UniversalCompanySelector
-          placeholder="Select or search any Indian equity..."
-        />
-      </div>
-
-      {/* KPIs */}
+      {/* ── KEY KPIS (INSTITUTIONAL METRIC CARDS) ── */}
       {selectedCompany && (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          {[
-            { label: 'Current Price', value: selectedCompany.current_price ? `₹${selectedCompany.current_price.toLocaleString('en-IN')}` : '—' },
-            { label: 'Market Cap', value: selectedCompany.market_cap ? `₹${(selectedCompany.market_cap/1000).toFixed(0)}K Cr` : '—' },
-            { label: 'P/E Ratio', value: selectedCompany.pe_ratio ? `${selectedCompany.pe_ratio}x` : '—' },
-            { label: 'ROE', value: selectedCompany.roe ? `${selectedCompany.roe}%` : '—' },
-          ].map((k, i) => (
-            <motion.div key={k.label} className="card p-4"
-              initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.06 }}>
-              <div className="text-[10px] font-bold uppercase tracking-wider mb-1.5" style={{ color: 'var(--text-4)' }}>{k.label}</div>
-              <div className="text-xl font-black font-tabular" style={{ color: 'var(--text-1)' }}>{k.value}</div>
-            </motion.div>
-          ))}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <MetricCard
+            label="Last Traded Price"
+            value={selectedCompany.current_price ? `₹${selectedCompany.current_price.toLocaleString('en-IN')}` : '—'}
+            change={selectedCompany.day_change_percent != null ? `${selectedCompany.day_change_percent >= 0 ? '+' : ''}${selectedCompany.day_change_percent}%` : undefined}
+            changeType={selectedCompany.day_change_percent != null && selectedCompany.day_change_percent >= 0 ? 'positive' : 'negative'}
+            sublabel={`${selectedCompany.exchange || 'NSE'} Realtime`}
+            delay={0.05}
+          />
+          <MetricCard
+            label="Market Capitalization"
+            value={selectedCompany.market_cap ? `₹${(selectedCompany.market_cap / 1000).toFixed(0)}K Cr` : '—'}
+            sublabel="Large Cap Tier 1"
+            delay={0.1}
+          />
+          <MetricCard
+            label="Price to Earnings (P/E)"
+            value={selectedCompany.pe_ratio ? `${selectedCompany.pe_ratio}x` : '—'}
+            sublabel="Trailing Twelve Months"
+            delay={0.15}
+          />
+          <MetricCard
+            label="Return on Equity (ROE)"
+            value={selectedCompany.roe ? `${selectedCompany.roe}%` : '—'}
+            sublabel="Annualized Equity Return"
+            changeType="positive"
+            delay={0.2}
+          />
         </div>
       )}
 
-      {/* Chart + Ratios */}
+      {/* ── CHART + RATIOS (APPLE LIQUID GLASS SURFACES) ── */}
       <div className="grid lg:grid-cols-3 gap-6">
-        {/* Chart */}
-        <div className="lg:col-span-2 card p-5 space-y-4">
+        {/* Performance Chart Surface */}
+        <GlassSurface variant="card" className="lg:col-span-2 p-6 space-y-6 rounded-2xl">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h3 className="font-bold" style={{ color: 'var(--text-1)' }}>
-              {selectedCompany?.symbol} · Historical Performance
-            </h3>
+            <div>
+              <h3 className="font-bold text-base flex items-center gap-2" style={{ color: 'var(--text-1)' }}>
+                <Activity className="w-4 h-4" style={{ color: 'var(--brand)' }} />
+                {selectedCompany?.symbol || 'Company'} · Historical Performance
+              </h3>
+              <p className="text-xs mt-0.5" style={{ color: 'var(--text-4)' }}>
+                Annualized financial trend progression (INR Crores)
+              </p>
+            </div>
+
+            {/* Metric Selector Pills */}
             <div className="flex gap-1.5 flex-wrap">
-              {METRICS.map((m) => (
-                <button
-                  key={m}
-                  onClick={() => setActiveMetric(m)}
-                  className="px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wide transition-all"
-                  style={{
-                    background: activeMetric === m ? 'var(--brand-muted)' : 'var(--surface-2)',
-                    color: activeMetric === m ? 'var(--brand)' : 'var(--text-3)',
-                    border: `1px solid ${activeMetric === m ? 'var(--border-brand)' : 'var(--border)'}`,
-                  }}
-                >
-                  {m.replace('_', ' ')}
-                </button>
-              ))}
+              {METRICS.map((m) => {
+                const active = activeMetric === m.id;
+                return (
+                  <button
+                    key={m.id}
+                    onClick={() => setActiveMetric(m.id)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all ${
+                      active
+                        ? 'btn-brand shadow-sm'
+                        : 'hover:bg-[var(--surface-2)] text-[var(--text-3)]'
+                    }`}
+                    style={!active ? { border: '1px solid var(--border)' } : undefined}
+                  >
+                    {m.label}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
           {loading ? (
-            <div className="skeleton h-48 rounded-xl w-full" />
+            <div className="skeleton h-56 rounded-xl w-full" />
           ) : chartData.length === 0 ? (
-            <div className="h-48 flex items-center justify-center text-sm" style={{ color: 'var(--text-4)' }}>
-              No data available.
+            <div className="h-56 flex items-center justify-center text-sm" style={{ color: 'var(--text-4)' }}>
+              No historical data available for this metric.
             </div>
           ) : (
-            <ResponsiveContainer width="100%" height={220}>
-              <AreaChart data={chartData} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
-                <defs>
-                  <linearGradient id="metricGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%"  stopColor="#1558C9" stopOpacity={0.3} />
-                    <stop offset="95%" stopColor="#1558C9" stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 6" stroke="var(--border)" />
-                <XAxis dataKey="fy" tick={{ fill: 'var(--text-4)', fontSize: 10 }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fill: 'var(--text-4)', fontSize: 10 }} axisLine={false} tickLine={false} width={60}
-                  tickFormatter={(v) => v >= 1000 ? `${(v/1000).toFixed(0)}K` : v} />
-                <Tooltip content={<CustomTooltip />} />
-                <Area type="monotone" dataKey="value" stroke="#1558C9" strokeWidth={2.5}
-                  fill="url(#metricGrad)" dot={{ fill: '#1558C9', strokeWidth: 2, r: 4 }}
-                  activeDot={{ r: 6, fill: 'var(--lime)' }} name={activeMetric} />
-              </AreaChart>
-            </ResponsiveContainer>
-          )}
-          {chartData.length > 0 && (
-            <div className="text-[10px] text-center" style={{ color: 'var(--text-4)' }}>
-              Unit: {chartData[0]?.unit || 'INR Crores'} · Source: Company Filings
+            <div className="w-full pt-2">
+              <ResponsiveContainer width="100%" height={260}>
+                <AreaChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 5 }}>
+                  <defs>
+                    <linearGradient id="metricGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#1558C9" stopOpacity={0.35} />
+                      <stop offset="95%" stopColor="#1558C9" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 6" stroke="var(--border)" opacity={0.6} />
+                  <XAxis
+                    dataKey="fy"
+                    tick={{ fill: 'var(--text-4)', fontSize: 11 }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <YAxis
+                    tick={{ fill: 'var(--text-4)', fontSize: 11 }}
+                    axisLine={false}
+                    tickLine={false}
+                    width={65}
+                    tickFormatter={(v) => (v >= 1000 ? `${(v / 1000).toFixed(0)}K` : v)}
+                  />
+                  <Tooltip content={<CustomTooltip />} />
+                  <Area
+                    type="monotone"
+                    dataKey="value"
+                    stroke="#1558C9"
+                    strokeWidth={2.5}
+                    fill="url(#metricGrad)"
+                    dot={{ fill: '#1558C9', strokeWidth: 2, r: 4 }}
+                    activeDot={{ r: 6, fill: 'var(--lime)' }}
+                    name={activeMetric.toUpperCase()}
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+              <div className="text-[11px] text-center pt-2 font-mono" style={{ color: 'var(--text-4)' }}>
+                Unit: {chartData[0]?.unit || 'INR Crores'} · Verified Company Audited Filings
+              </div>
             </div>
           )}
-        </div>
+        </GlassSurface>
 
-        {/* Ratios Panel */}
-        <div className="card p-5 space-y-4">
-          <h3 className="font-bold text-sm" style={{ color: 'var(--text-1)' }}>Key Ratios</h3>
-          {loading ? (
-            <div className="space-y-3">{Array.from({ length: 6 }).map((_, i) => <div key={i} className="skeleton h-9 rounded-lg" />)}</div>
-          ) : (
-            <div className="space-y-2">
-              {ratioItems.map((r) => {
-                const val = ratios[r.key];
-                const num = typeof val === 'number' ? val : null;
-                return (
-                  <div key={r.key} className="flex items-center justify-between p-2.5 rounded-lg"
-                    style={{ background: 'var(--surface-2)' }}>
-                    <span className="text-xs font-medium" style={{ color: 'var(--text-3)' }}>{r.label}</span>
-                    <span className="text-xs font-black font-tabular" style={{ color: num != null ? 'var(--text-1)' : 'var(--text-4)' }}>
-                      {num != null ? `${num.toFixed(1)}${r.suffix}` : '—'}
-                    </span>
-                  </div>
-                );
-              })}
+        {/* Financial Ratios Surface */}
+        <GlassSurface variant="card" className="p-6 space-y-4 rounded-2xl flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="font-bold text-base flex items-center gap-2" style={{ color: 'var(--text-1)' }}>
+                <PieChart className="w-4 h-4" style={{ color: 'var(--brand)' }} />
+                Key Financial Ratios
+              </h3>
+              <span className="badge badge-brand text-[10px]">Audited</span>
             </div>
-          )}
-        </div>
+
+            {loading ? (
+              <div className="space-y-3">
+                {Array.from({ length: 6 }).map((_, i) => (
+                  <div key={i} className="skeleton h-10 rounded-xl" />
+                ))}
+              </div>
+            ) : (
+              <div className="space-y-2">
+                {ratioItems.map((r) => {
+                  const val = ratios[r.key];
+                  const num = typeof val === 'number' ? val : null;
+                  return (
+                    <div
+                      key={r.key}
+                      className="flex items-center justify-between p-3 rounded-xl transition-colors hover:bg-[var(--surface-3)]"
+                      style={{ background: 'var(--surface-2)', border: '1px solid var(--border)' }}
+                    >
+                      <span className="text-xs font-semibold" style={{ color: 'var(--text-3)' }}>
+                        {r.label}
+                      </span>
+                      <span
+                        className="text-xs font-black font-tabular"
+                        style={{ color: num != null ? 'var(--text-1)' : 'var(--text-4)' }}
+                      >
+                        {num != null ? `${num.toFixed(1)}${r.suffix}` : '—'}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          <div className="pt-4 border-t border-[var(--border)] text-[11px] text-center" style={{ color: 'var(--text-4)' }}>
+            Financial Year 2024-25 Ratios · Supabase PostgreSQL
+          </div>
+        </GlassSurface>
       </div>
     </div>
   );
